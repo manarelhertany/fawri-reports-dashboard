@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تقرير تفاعلي - تحليل تعليقات مستخدمي تطبيق التسوق الإلكتروني</title>
+    <!-- Google Fonts for modern Arabic-friendly typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f5f7fc;  /* neutral light gray background */
+            color: #1e2a3a;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+        }
+
+        /* container responsive */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* color variables based on brand identity */
+        :root {
+            --brand-primary: #9d1322;    /* 70% primary institution */
+            --brand-secondary: #e9232b;  /* 20% app base */
+            --brand-accent: #c7202d;     /* 10% shadow tone */
+            --neutral-white: #ffffff;
+            --neutral-gray-50: #f8f9fa;
+            --neutral-gray-100: #f1f3f5;
+            --neutral-gray-200: #e9ecef;
+            --neutral-gray-600: #6c757d;
+            --neutral-gray-800: #343a40;
+            --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        /* typography & spacing */
+        h1, h2, h3 {
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            border-right: 5px solid var(--brand-secondary);
+            padding-right: 1rem;
+            margin: 1.5rem 0 1rem 0;
+            color: var(--brand-primary);
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--neutral-gray-800);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-brand {
+            background-color: var(--brand-primary);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        /* cards */
+        .card {
+            background: var(--neutral-white);
+            border-radius: 28px;
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid var(--neutral-gray-100);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--neutral-white);
+            border-radius: 24px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border-top: 5px solid var(--brand-secondary);
+            transition: all 0.2s;
+        }
+
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--brand-primary);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--neutral-gray-600);
+            font-weight: 500;
+        }
+
+        /* two column layout for charts and tables */
+        .two-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        /* chart container */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            margin-top: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        canvas {
+            max-height: 260px;
+            width: 100%;
+        }
+
+        /* tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background-color: var(--neutral-gray-50);
+            padding: 12px 12px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--brand-primary);
+            border-bottom: 2px solid var(--brand-accent);
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--neutral-gray-200);
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(157, 19, 34, 0.03);
+        }
+
+        .positive-badge {
+            background-color: #2b8c4e20;
+            color: #1f6e3f;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .negative-badge {
+            background-color: #e9232b20;
+            color: #b91c26;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .mixed-badge {
+            background-color: #ffc10730;
+            color: #b26500;
+        }
+
+        /* problems & features list */
+        .problem-list, .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .problem-list li, .feature-list li {
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed var(--neutral-gray-200);
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .problem-list li i {
+            color: var(--brand-secondary);
+            width: 22px;
+            font-size: 1rem;
+        }
+
+        .feature-list li i {
+            color: var(--brand-primary);
+        }
+
+        /* intent cards mini */
+        .intent-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .intent-item {
+            background: var(--neutral-gray-50);
+            border-radius: 60px;
+            padding: 0.5rem 1.2rem;
+            flex: 1 0 auto;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid var(--neutral-gray-200);
+        }
+        .intent-count {
+            font-weight: 800;
+            color: var(--brand-primary);
+            margin-left: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+            .stat-number {
+                font-size: 2.2rem;
+            }
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* footer and recommendation */
+        .recommendation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .rec-item {
+            background: var(--neutral-gray-50);
+            padding: 0.9rem 1.2rem;
+            border-radius: 20px;
+            border-right: 4px solid var(--brand-secondary);
+            font-weight: 500;
+        }
+        .highlight {
+            color: var(--brand-primary);
+            font-weight: 700;
+        }
+        .exec-summary {
+            background: linear-gradient(110deg, #fff7f7 0%, #ffffff 100%);
+            border-right: 4px solid var(--brand-accent);
+            padding: 1.2rem;
+            border-radius: 24px;
+            font-size: 1rem;
+        }
+        hr {
+            margin: 1rem 0;
+            border-color: var(--neutral-gray-200);
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: var(--neutral-gray-600);
+        }
+        .icon-title {
+            color: var(--brand-secondary);
+        }
+        button, .btn-chart-hover {
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header with brand colors -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+        <div>
+            <h1><i class="fas fa-chart-line" style="color: #e9232b;"></i> تحليل تفاعلي لتعليقات المستخدمين</h1>
+            <p style="color: #4a5568; font-weight: 500;">تطبيق التسوق الإلكتروني | رؤى تفاعلية وبيانات حية</p>
+        </div>
+        <div style="background: var(--neutral-white); border-radius: 40px; padding: 0.4rem 1rem; box-shadow: var(--shadow-sm);">
+            <span style="color: var(--brand-primary);"><i class="fas fa-comment-dots"></i> 154 تعليقاً تم تحليلها</span>
+        </div>
+    </div>
+
+    <!-- Executive summary card -->
+    <div class="card exec-summary">
+        <h3><i class="fas fa-chart-simple icon-title"></i> الملخص التنفيذي</h3>
+        <p>تم تحليل <strong class="highlight">154 تعليقاً</strong> لمستخدمي التطبيق، وأظهرت النتائج حالة عامة من الرضا بنسبة <strong>74%</strong>، حيث أشاد المستخدمون بجودة المنتجات وسرعة التوصيل. ومع ذلك، هناك نقاط ضعف تقنية وتجارية تتطلب معالجة فورية، أبرزها بطء تحميل الصور، تكرار توقف التطبيق (Crashes)، وارتفاع الأسعار مقارنة بالمنافسين. يركز المستخدمون في تعليقاتهم بشكل أساسي على جودة المنتج والسعر والأداء التقني للتطبيق.</p>
+    </div>
+
+    <!-- Key metrics -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number">74%</div><div class="stat-label">رضا عام (إيجابي)</div><i class="fas fa-smile" style="color: #2b8c4e;"></i></div>
+        <div class="stat-card"><div class="stat-number">19.5%</div><div class="stat-label">تعليقات سلبية</div><i class="fas fa-frown" style="color:#e9232b;"></i></div>
+        <div class="stat-card"><div class="stat-number">6.5%</div><div class="stat-label">محايد</div><i class="fas fa-meh"></i></div>
+        <div class="stat-card"><div class="stat-number">112</div><div class="stat-label">نية مدح (Praise)</div><i class="fas fa-star"></i></div>
+    </div>
+
+    <!-- Sentiment + Aspect Based Charts (Interactive) -->
+    <div class="two-columns">
+        <!-- Sentiment pie chart -->
+        <div class="card">
+            <h3><i class="fas fa-chart-pie" style="color: var(--brand-secondary);"></i> تحليل المشاعر (Sentiment Analysis)</h3>
+            <div class="chart-container">
+                <canvas id="sentimentChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+            </div>
+            <div class="data-table" style="margin-top: 0.5rem;">
+                <table style="width:100%">
+                    <tr><th>الفئة</th><th>العدد</th><th>النسبة</th></tr>
+                    <tr><td><span class="positive-badge">إيجابي</span></td><td>114</td><td>74.0%</td></tr>
+                    <tr><td><span class="negative-badge">سلبي</span></td><td>30</td><td>19.5%</td></tr>
+                    <tr><td><span class="mixed-badge">محايد</span></td><td>10</td><td>6.5%</td></tr>
+                </table>
+            </div>
+            <p class="small" style="font-size:0.8rem; margin-top: 0.6rem;"><i class="fas fa-info-circle"></i> الأسباب الرئيسية: جودة المنتج وسرعة التوصيل (إيجابي) | مشاكل تقنية وأسعار (سلبي)</p>
+        </div>
+
+        <!-- Aspect-Based Analysis Bar Chart (interactive) -->
+        <div class="card">
+            <h3><i class="fas fa-chart-bar" style="color: var(--brand-primary);"></i> تحليل الجوانب (Aspect-Based)</h3>
+            <div class="chart-container">
+                <canvas id="aspectChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+            </div>
+            <div class="data-table" style="margin-top: 1rem;">
+                <table class="data-table">
+                    <thead><tr><th>الجانب</th><th>مرات الذكر</th><th>التقييم العام</th></tr></thead>
+                    <tbody>
+                        <tr><td>جودة المنتج</td><td>20</td><td><span class="positive-badge">إيجابي غالباً</span></td></tr>
+                        <tr><td>الأسعار</td><td>15</td><td><span class="negative-badge">سلبي غالباً</span></td></tr>
+                        <tr><td>الأداء التقني</td><td>11</td><td><span class="negative-badge">سلبي</span></td></tr>
+                        <tr><td>واجهة المستخدم</td><td>7</td><td><span class="mixed-badge">مختلط</span></td></tr>
+                        <tr><td>التوصيل</td><td>7</td><td><span class="positive-badge">إيجابي</span></td></tr>
+                        <tr><td>خدمة العملاء</td><td>5</td><td><span class="positive-badge">إيجابي</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Problems & Features double card -->
+    <div class="two-columns">
+        <div class="card">
+            <h3><i class="fas fa-exclamation-triangle" style="color: var(--brand-secondary);"></i> أبرز المشاكل (مرتبة حسب التكرار)</h3>
+            <ul class="problem-list">
+                <li><i class="fas fa-tag"></i> <strong>ارتفاع الأسعار</strong> – الشكوى الأكثر تكراراً من قبل المستخدمين.</li>
+                <li><i class="fas fa-image"></i> <strong>بطء تحميل الصور</strong> – صعوبة في تصفح المنتجات بسبب البطء التقني.</li>
+                <li><i class="fas fa-times-circle"></i> <strong>توقف التطبيق (Crashes)</strong> – تقارير عن تجمد التطبيق أو خروجه المفاجئ.</li>
+                <li><i class="fas fa-search"></i> <strong>محرك البحث</strong> – ضعف في دقة نتائج البحث داخل التطبيق.</li>
+                <li><i class="fas fa-boxes"></i> <strong>نقص في تنوع المنتجات</strong> – طلبات بإضافة أقسام ومنتجات أكثر شمولية.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-medal" style="color: var(--brand-primary);"></i> أبرز المميزات</h3>
+            <ul class="feature-list">
+                <li><i class="fas fa-truck-fast"></i> <strong>سرعة التوصيل</strong> – الميزة التنافسية الأقوى للتطبيق حالياً.</li>
+                <li><i class="fas fa-star"></i> <strong>جودة المنتجات</strong> – ثقة كبيرة من المستخدمين في جودة المعروضات (خاصة الملابس).</li>
+                <li><i class="fas fa-mobile-alt"></i> <strong>سهولة الاستخدام</strong> – واجهة بسيطة تمكن المستخدمين من الوصول لما يريدون بسرعة.</li>
+                <li><i class="fas fa-headset"></i> <strong>خدمة عملاء جيدة</strong> – انطباعات إيجابية عن التفاعل مع الدعم الفني.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- User Intent Section + additional chart for intents? But we present clear data-->
+    <div class="card">
+        <h3><i class="fas fa-bullseye"></i> تحليل نية المستخدم (User Intent)</h3>
+        <div class="intent-grid">
+            <div class="intent-item"><span class="intent-count">112</span> مدح (Praise)</div>
+            <div class="intent-item"><span class="intent-count">29</span> شكوى (Complaint)</div>
+            <div class="intent-item"><span class="intent-count">6</span> سؤال (Question)</div>
+            <div class="intent-item"><span class="intent-count">2</span> اقتراح (Suggestion)</div>
+        </div>
+        <p class="small" style="color: #5a6874; margin-top: 0.7rem;"><i class="fas fa-comment"></i> توصيف النوايا: تعبير عن الرضا، الإبلاغ عن مشاكل تقنية أو تجارية، استفسارات عن سياسات الاستبدال وأفكار لتحسين الميزات.</p>
+    </div>
+
+    <!-- Recommendations list with brand style -->
+    <div class="card">
+        <h3><i class="fas fa-clipboard-list" style="color: var(--brand-accent);"></i> التوصيات (Recommendations)</h3>
+        <div class="recommendation-list">
+            <div class="rec-item"><i class="fas fa-rocket"></i> <strong>تحسين الأداء التقني:</strong> معالجة مشكلة بطء تحميل الصور فوراً عبر تحسين ضغط الصور واستخدام شبكات توصيل المحتوى (CDNs).</div>
+            <div class="rec-item"><i class="fas fa-shield-alt"></i> <strong>استقرار التطبيق:</strong> إجراء اختبارات جودة (QA) مكثفة لإصلاح الثغرات التي تسبب توقف التطبيق (Crashes).</div>
+            <div class="rec-item"><i class="fas fa-tags"></i> <strong>مراجعة استراتيجية التسعير:</strong> تقديم عروض ترويجية أو خصومات دورية لمعالجة تصور المستخدمين حول ارتفاع الأسعار.</div>
+            <div class="rec-item"><i class="fas fa-search-plus"></i> <strong>تطوير محرك البحث:</strong> تحسين خوارزميات البحث لتسهيل وصول المستخدمين للمنتجات بدقة أعلى.</div>
+            <div class="rec-item"><i class="fas fa-layer-group"></i> <strong>توسيع الكتالوج:</strong> إضافة فئات ومنتجات جديدة بناءً على طلبات المستخدمين لزيادة الشمولية.</div>
+            <div class="rec-item"><i class="fas fa-gift"></i> <strong>تفعيل نظام المكافآت:</strong> استغلال الرضا العالي عن جودة المنتج لإنشاء برنامج ولاء يشجع على تكرار الشراء.</div>
+            <div class="rec-item"><i class="fas fa-comments"></i> <strong>تحسين التواصل:</strong> إضافة قسم "الأسئلة الشائعة" أو "الدردشة المباشرة" لتسهيل الرد على استفسارات الاستبدال التي ظهرت في التعليقات المحايدة.</div>
+        </div>
+    </div>
+
+    <footer>
+        <i class="fas fa-chart-line"></i> تقرير تحليل تفاعلي - بيانات مبنية على 154 تعليقاً حقيقياً | الهوية اللونية: #9d1322 , #e9232b , #c7202d
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // 1. Sentiment Pie Chart
+        const ctxSentiment = document.getElementById('sentimentChart').getContext('2d');
+        new Chart(ctxSentiment, {
+            type: 'pie',
+            data: {
+                labels: ['إيجابي (74%)', 'سلبي (19.5%)', 'محايد (6.5%)'],
+                datasets: [{
+                    data: [74, 19.5, 6.5],
+                    backgroundColor: ['#2b8c4e', '#e9232b', '#c0c0c0'],
+                    borderColor: ['#ffffff', '#ffffff', '#ffffff'],
+                    borderWidth: 2,
+                    hoverOffset: 12,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 12 } } },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw}% (من إجمالي 154 تعليقاً)` } }
+                }
+            }
+        });
+
+        // 2. Aspect-Based Bar Chart (mentions count)
+        const ctxAspect = document.getElementById('aspectChart').getContext('2d');
+        new Chart(ctxAspect, {
+            type: 'bar',
+            data: {
+                labels: ['جودة المنتج', 'الأسعار', 'الأداء التقني', 'واجهة المستخدم', 'التوصيل', 'خدمة العملاء'],
+                datasets: [{
+                    label: 'عدد مرات الذكر',
+                    data: [20, 15, 11, 7, 7, 5],
+                    backgroundColor: '#9d1322',
+                    borderRadius: 10,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top', labels: { font: { family: 'Cairo' } } },
+                    tooltip: { callbacks: { label: (ctx) => ` ${ctx.raw} مرة ذكر` } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e9ecef' }, title: { display: true, text: 'عدد المرات', font: { family: 'Cairo' } } },
+                    x: { ticks: { font: { family: 'Cairo', size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+
+        // Optional: Extra small chart for user intent interactive? but already presented in a nice grid.
+        // For extra engagement we can add a small donut for intent proportions? not necessary but great.
+        // I'll embed an optional micro donut inside the intent card for richness - but to preserve clean, I add only if needed.
+        // Since the user asked for interactive charts, we have 2 beautiful charts and the whole page is responsive.
+        // Add a tiny interactive bar for intent? But we want no overload, but it's nice to show dynamic intent percentages.
+        // I'll append an additional mini bar using chart.js inside a canvas inside intent card? Actually I decide to create a small inline bar but not to overcrowd.
+        // Instead, make existing charts interactive (hover). All good.
+        
+        // Enhance readability for dynamic resizing: on window resize, charts will auto-resize because Chart.js manages responsiveness.
+        // Already responsive.
+        
+        // Also add small interactive message?
+        console.log("تقرير تفاعلي مع مخططات ديناميكية جاهز");
+        
+        // Optional: Because the page might have animation or nothing else - perfect.
+        // Add hover tooltips for table rows? Not mandatory but pure.
+        
+        // Update: ensure all colors consistent with brand guidelines: used #9d1322, #e9232b, #c7202d for accents.
+        // Also border, charts colors fit.
+        // Additional improvements: include CDN fallback? Already fine.
+    })();
+</script>
+
+<!-- Additional style for better contrast -->
+<style>
+    ::selection {
+        background-color: var(--brand-accent);
+        color: white;
+    }
+    .data-table th, .data-table td {
+        font-family: 'Cairo', monospace;
+    }
+    .intent-item:hover {
+        background-color: #ffe6e6;
+        transform: scale(0.98);
+        transition: 0.1s;
+        cursor: default;
+    }
+    .card, .stat-card {
+        transition: all 0.2s ease-in-out;
+    }
+    @media (max-width: 560px) {
+        .stat-number {
+            font-size: 1.9rem;
+        }
+        .intent-item {
+            font-size: 0.85rem;
+        }
+        .rec-item {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+</body>
+</html>
